@@ -20,8 +20,15 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           sdk=openwrt-sdk-25.12.0-armsr-armv8_gcc-14.3.0_musl.Linux-x86_64
-          curl -fL --retry 3 -o sdk.tar.zst "https://downloads.openwrt.org/releases/25.12.0/targets/armsr/armv8/$sdk.tar.zst"
-          echo "407f30aae17ca93a65260249f1f5f8ae83efc9393360c9a98e575e65c5b8392e  sdk.tar.zst" | sha256sum -c -
+          for mirror in downloads.openwrt.org mirror.math.princeton.edu/pub/openwrt mirrors.tuna.tsinghua.edu.cn/openwrt mirrors.nju.edu.cn/openwrt; do
+            if curl --http1.1 -fsSL --connect-timeout 10 --speed-limit 10240 --speed-time 20 --max-time 180 \
+              -o sdk.tar.zst "https://$mirror/releases/25.12.0/targets/armsr/armv8/$sdk.tar.zst" &&
+              echo "407f30aae17ca93a65260249f1f5f8ae83efc9393360c9a98e575e65c5b8392e  sdk.tar.zst" | sha256sum -c -; then
+              break
+            fi
+            rm -f sdk.tar.zst
+          done
+          test -f sdk.tar.zst
           mkdir tide-sdk
           tar --zstd -xf sdk.tar.zst --strip-components=1 -C tide-sdk
           cd tide-sdk
