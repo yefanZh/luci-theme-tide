@@ -17,13 +17,22 @@ jobs:
       - name: Prepare a feed containing the committed theme package
         run: bash .github/scripts/prepare-sdk-feed.sh "$RUNNER_TEMP/tide-feed"
       - name: Build theme and Chinese translation with official SDK
-        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
-        env:
-          ARCH: aarch64_generic-25.12.0
-          CONTAINER: ghcr.io/openwrt/sdk
-          PACKAGES: luci-theme-tide
-          FEED_DIR: ${{ runner.temp }}/tide-feed
-          V: s
+        working-directory: ${{ runner.temp }}
+        run: |
+          sdk=openwrt-sdk-25.12.0-armsr-armv8_gcc-14.3.0_musl.Linux-x86_64
+          curl -fL --retry 3 -o sdk.tar.zst "https://downloads.openwrt.org/releases/25.12.0/targets/armsr/armv8/$sdk.tar.zst"
+          echo "407f30aae17ca93a65260249f1f5f8ae83efc9393360c9a98e575e65c5b8392e  sdk.tar.zst" | sha256sum -c -
+          mkdir tide-sdk
+          tar --zstd -xf sdk.tar.zst --strip-components=1 -C tide-sdk
+          cd tide-sdk
+          sed -E 's#https://git.openwrt.org/(feed|openwrt|project)/#https://github.com/openwrt/#g' feeds.conf.default > feeds.conf
+          echo "src-link action $RUNNER_TEMP/tide-feed" >> feeds.conf
+          ./scripts/feeds update -a
+          make defconfig
+          ./scripts/feeds install -p action -f luci-theme-tide
+          make package/luci-theme-tide/check V=s
+          make package/luci-theme-tide/compile V=s CONFIG_SIGNED_PACKAGES=
+          cp -r bin "$GITHUB_WORKSPACE/"
       - uses: actions/upload-artifact@v4
         with:
           name: luci-theme-tide-openwrt-25.12
