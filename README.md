@@ -11,12 +11,12 @@
 
 ## 安装与启用
 
-GitHub Actions 的 **OpenWrt 25.12 package** 工作流使用官方 SDK 构建主题和中文翻译。运行成功后，在对应运行的 Artifacts 下载 **luci-theme-tide-openwrt-25.12** 并解压。主题包架构为 all。
+从 [GitHub Releases](https://github.com/yefanZh/luci-theme-tide/releases/latest) 下载主题和中文翻译两个 APK。主题包架构为 all。
 
 OpenWrt 25.12 使用 APK；在路由器上安装下载的包：
 
 ~~~sh
-apk add --allow-untrusted ./luci-theme-tide-1.0.0-r1.apk
+apk add --allow-untrusted ./luci-theme-tide-1.0.1-r1.apk
 apk add --allow-untrusted ./luci-i18n-tide-zh-cn-*.apk
 ~~~
 
